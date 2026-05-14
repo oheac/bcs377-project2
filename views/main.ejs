@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenAI Study Quiz</title>
+    <link rel="stylesheet" href="/output.css">
+    <style>
+        /* Radio button styling */
+        input[type="radio"] {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            width: 24px;
+            height: 24px;
+            min-width: 24px;
+            min-height: 24px;
+            border: 2px solid #d1d5db;
+            border-radius: 50%;
+            cursor: pointer;
+            margin-right: 12px;
+            background-color: white;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        input[type="radio"]:hover {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        input[type="radio"]:checked {
+            background: radial-gradient(circle at center, #4f46e5 0%, #4f46e5 35%, white 35%, white 42%, #4f46e5 42%, #4f46e5 100%);
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.2);
+        }
+
+        input[type="radio"]:focus {
+            outline: 2px solid #4f46e5;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+    <header class="bg-indigo-600 text-white px-8 py-4 shadow-lg">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold">GenAI Study Quiz</h1>
+            <div class="flex items-center gap-4">
+                <span class="text-lg">Welcome, <span class="font-semibold">
+                        <%= username %>
+                    </span>!</span>
+                <a href="/signout"
+                    class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-lg transition-colors">Sign
+                    Out</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-4xl mx-auto my-8 px-4">
+        <!-- Navigation Tabs -->
+        <div class="flex gap-4 mb-6 border-b border-gray-300">
+            <button onclick="switchTab('newQuiz')" id="newQuizTab"
+                class="px-4 py-3 font-semibold text-indigo-600 border-b-2 border-indigo-600 cursor-pointer">
+                New Quiz
+            </button>
+            <button onclick="switchTab('history')" id="historyTab"
+                class="px-4 py-3 font-semibold text-gray-600 border-b-2 border-transparent hover:text-indigo-600 cursor-pointer">
+                Quiz History
+            </button>
+        </div>
+
+        <!-- Topic Input Screen -->
+        <div id="topicScreen" class="bg-white rounded-xl shadow-lg p-8">
+            <h2 class="text-2xl font-bold mb-6 text-gray-800">Create a Study Quiz</h2>
+            <p class="text-gray-600 mb-6">Choose or enter a topic and select the number of questions powered by Gemini
+                AI.
+            </p>
+
+            <!-- Number of Questions -->
+            <div class="mb-6">
+                <label for="numQuestions" class="block text-sm font-semibold text-gray-700 mb-2">Number of
+                    Questions:</label>
+                <select id="numQuestions"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200">
+                    <option value="5">5 Questions</option>
+                    <option value="10">10 Questions</option>
+                    <option value="15">15 Questions</option>
+                    <option value="20" selected>20 Questions</option>
+                    <option value="30">30 Questions</option>
+                </select>
+            </div>
+
+            <!-- Custom Topic Input -->
+            <div class="mb-6">
+                <label for="topicInput" class="block text-sm font-semibold text-gray-700 mb-2">Enter Your Topic:</label>
+                <input type="text" id="topicInput"
+                    placeholder="Enter a custom topic (e.g., World War 2, JavaScript Async, Photosynthesis)" autofocus
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 disabled:bg-gray-300 disabled:text-gray-500">
+            </div>
+
+            <!-- Popular Topics Chips -->
+            <div class="mb-6">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Or choose a popular topic:</label>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="selectTopic('Biology')"
+                        class="px-4 py-2 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-medium rounded-full transition-colors cursor-pointer border border-indigo-300">Biology</button>
+                    <button onclick="selectTopic('History')"
+                        class="px-4 py-2 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-medium rounded-full transition-colors cursor-pointer border border-indigo-300">History</button>
+                    <button onclick="selectTopic('Mathematics')"
+                        class="px-4 py-2 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-medium rounded-full transition-colors cursor-pointer border border-indigo-300">Mathematics</button>
+                    <button onclick="selectTopic('Programming')"
+                        class="px-4 py-2 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-medium rounded-full transition-colors cursor-pointer border border-indigo-300">Programming</button>
+                    <button onclick="selectTopic('Physics')"
+                        class="px-4 py-2 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-medium rounded-full transition-colors cursor-pointer border border-indigo-300">Physics</button>
+                    <button onclick="selectTopic('Chemistry')"
+                        class="px-4 py-2 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-medium rounded-full transition-colors cursor-pointer border border-indigo-300">Chemistry</button>
+                    <button onclick="selectTopic('Literature')"
+                        class="px-4 py-2 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-medium rounded-full transition-colors cursor-pointer border border-indigo-300">Literature</button>
+                    <button onclick="selectTopic('Economics')"
+                        class="px-4 py-2 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-medium rounded-full transition-colors cursor-pointer border border-indigo-300">Economics</button>
+                </div>
+            </div>
+
+            <button id="generateBtn" onclick="generateQuiz()"
+                class="w-full px-6 py-3 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 transition-colors cursor-pointer disabled:bg-gray-300 disabled:cursor-not-allowed">
+                Generate Quiz
+            </button>
+            <div id="loadingMessage" hidden class="mt-4 text-center text-indigo-600 font-semibold">
+                Generating questions from Gemini AI... This may take a moment.
+            </div>
+            <div id="errorMessage" hidden class="mt-4 p-4 bg-red-100 text-red-700 rounded-lg"></div>
+        </div>
+
+        <!-- Quiz History Screen -->
+        <div id="historyScreen" hidden class="bg-white rounded-xl shadow-lg p-8">
+            <h2 class="text-2xl font-bold mb-6 text-gray-800">Your Quiz History</h2>
+            <div id="historyContainer" class="space-y-4">
+                <div class="text-center text-gray-600 py-8">Loading your quiz history...</div>
+            </div>
+        </div>
+
+        <!-- Quiz Detail Screen -->
+        <div id="detailScreen" hidden class="bg-white rounded-xl shadow-lg p-8">
+            <button onclick="backToHistory()" class="mb-6 text-indigo-600 hover:text-indigo-800 font-semibold">
+                ← Back to History
+            </button>
+            <div id="detailContent"></div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quizScreen" hidden class="bg-white rounded-xl shadow-lg p-8">
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold text-gray-800" id="quizTopic"></h2>
+                    <div class="text-gray-600">
+                        Question <span id="currentQuestion">1</span> of <span id="totalQuestions">20</span>
+                    </div>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div id="progressBar" class="bg-indigo-600 h-2 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div id="questionsContainer"></div>
+
+            <div class="flex gap-3 mt-8">
+                <button onclick="previousQuestion()" id="prevBtn"
+                    class="px-6 py-3 bg-gray-400 text-white font-bold rounded-lg hover:bg-gray-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    Previous
+                </button>
+                <button onclick="nextQuestion()" id="nextBtn"
+                    class="flex-1 px-6 py-3 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 transition-colors">
+                    Next
+                </button>
+                <button onclick="submitQuiz()" id="submitBtn" hidden
+                    class="px-6 py-3 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700 transition-colors">
+                    Submit Quiz
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="resultsScreen" hidden class="card">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Quiz Complete!</h2>
+                <div id="resultsTopic" class="text-gray-600 mb-6"></div>
+
+                <div class="grid grid-cols-3 gap-4 mb-8">
+                    <div class="p-4 rounded-lg bg-indigo-50">
+                        <div class="text-4xl font-bold text-indigo-600" id="scoreDisplay">0%</div>
+                        <div class="text-gray-600">Score</div>
+                    </div>
+                    <div class="p-4 rounded-lg bg-blue-50">
+                        <div class="text-4xl font-bold text-blue-600" id="gradeDisplay">F</div>
+                        <div class="text-gray-600">Grade</div>
+                    </div>
+                    <div class="p-4 rounded-lg bg-green-50">
+                        <div class="text-4xl font-bold text-green-600" id="correctDisplay">0/20</div>
+                        <div class="text-gray-600">Correct</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="reviewContainer" class="space-y-4 max-h-96 overflow-y-auto mb-6"></div>
+
+            <div class="flex gap-3">
+                <button onclick="location.href='/'"
+                    class="flex-1 px-6 py-3 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 transition-colors">
+                    New Quiz
+                </button>
+                <button onclick="switchTab('history')"
+                    class="flex-1 px-6 py-3 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition-colors">
+                    View History
+                </button>
+                <a href="/signout"
+                    class="flex-1 px-6 py-3 bg-gray-400 text-white font-bold rounded-lg hover:bg-gray-500 transition-colors text-center">
+                    Sign Out
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentQuiz = null;
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let allQuizzes = [];
+        let isGenerating = false;
+
+        // Tab Navigation
+        function switchTab(tab) {
+            // Hide detail screen always
+            document.getElementById('detailScreen').hidden = true;
+
+            // Update tab styles
+            document.getElementById('newQuizTab').classList.remove('text-indigo-600', 'border-indigo-600');
+            document.getElementById('newQuizTab').classList.add('text-gray-600', 'border-transparent');
+            document.getElementById('historyTab').classList.remove('text-indigo-600', 'border-indigo-600');
+            document.getElementById('historyTab').classList.add('text-gray-600', 'border-transparent');
+
+            if (tab === 'newQuiz') {
+                // Only show topic screen if no quiz is in progress
+                if (!currentQuiz) {
+                    document.getElementById('topicScreen').hidden = false;
+                }
+                document.getElementById('historyScreen').hidden = true;
+                document.getElementById('newQuizTab').classList.remove('text-gray-600', 'border-transparent');
+                document.getElementById('newQuizTab').classList.add('text-indigo-600', 'border-indigo-600');
+            } else if (tab === 'history') {
+                document.getElementById('topicScreen').hidden = true;
+                document.getElementById('resultsScreen').hidden = true;
+                document.getElementById('historyScreen').hidden = false;
+                document.getElementById('historyTab').classList.remove('text-gray-600', 'border-transparent');
+                document.getElementById('historyTab').classList.add('text-indigo-600', 'border-indigo-600');
+                loadQuizHistory();
+            }
+        }
+
+        // Load quiz history from database
+        async function loadQuizHistory() {
+            try {
+                const response = await fetch('/api/quiz-history');
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showError(data.error || 'Failed to load quiz history');
+                    return;
+                }
+
+                allQuizzes = data.quizzes || [];
+                displayQuizHistory();
+            } catch (err) {
+                showError('Error loading history: ' + err.message);
+            }
+        }
+
+        // Display quiz history list
+        function displayQuizHistory() {
+            const container = document.getElementById('historyContainer');
+
+            if (allQuizzes.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-600 py-8">No quizzes yet. Create one to get started!</div>';
+                return;
+            }
+
+            container.innerHTML = allQuizzes.map((quiz, idx) => {
+                const date = new Date(quiz.completedAt).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                const gradeColor = {
+                    'A': 'text-green-600 bg-green-50',
+                    'B': 'text-blue-600 bg-blue-50',
+                    'C': 'text-yellow-600 bg-yellow-50',
+                    'D': 'text-orange-600 bg-orange-50',
+                    'F': 'text-red-600 bg-red-50'
+                }[quiz.grade] || 'text-gray-600 bg-gray-50';
+
+                return `
+                    <div class="p-4 border border-gray-300 rounded-lg hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold text-gray-800">${quiz.topic}</h3>
+                                <p class="text-sm text-gray-600 mt-1">${date}</p>
+                            </div>
+                            <div class="flex items-center gap-6">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-indigo-600">${quiz.score}%</div>
+                                    <div class="text-sm text-gray-600">Score</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold ${gradeColor}">${quiz.grade}</div>
+                                    <div class="text-sm text-gray-600">Grade</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-green-600">${quiz.correctCount}/${quiz.totalCount}</div>
+                                    <div class="text-sm text-gray-600">Correct</div>
+                                </div>
+                                <button onclick="viewQuizDetail('${quiz._id}')" class="px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition-colors">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // View quiz details
+        async function viewQuizDetail(quizId) {
+            try {
+                const response = await fetch(`/api/quiz/${quizId}`);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showError(data.error || 'Failed to load quiz details');
+                    return;
+                }
+
+                const quiz = data.quiz;
+                const date = new Date(quiz.completedAt).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                const gradeColor = {
+                    'A': 'bg-green-50 border-green-300',
+                    'B': 'bg-blue-50 border-blue-300',
+                    'C': 'bg-yellow-50 border-yellow-300',
+                    'D': 'bg-orange-50 border-orange-300',
+                    'F': 'bg-red-50 border-red-300'
+                }[quiz.grade] || 'bg-gray-50 border-gray-300';
+
+                let detailHtml = `
+                    <div class="mb-6">
+                        <h2 class="text-3xl font-bold text-gray-800 mb-2">${quiz.topic}</h2>
+                        <p class="text-gray-600 mb-4">${date}</p>
+                        
+                        <div class="grid grid-cols-4 gap-4 mb-6">
+                            <div class="p-4 rounded-lg bg-indigo-50">
+                                <div class="text-3xl font-bold text-indigo-600">${quiz.score}%</div>
+                                <div class="text-gray-600 text-sm">Score</div>
+                            </div>
+                            <div class="p-4 rounded-lg ${gradeColor} border-2">
+                                <div class="text-3xl font-bold">${quiz.grade}</div>
+                                <div class="text-gray-600 text-sm">Grade</div>
+                            </div>
+                            <div class="p-4 rounded-lg bg-green-50">
+                                <div class="text-3xl font-bold text-green-600">${quiz.correctCount}/${quiz.totalCount}</div>
+                                <div class="text-gray-600 text-sm">Correct</div>
+                            </div>
+                            <div class="p-4 rounded-lg bg-purple-50">
+                                <div class="text-3xl font-bold text-purple-600">${quiz.totalCount}</div>
+                                <div class="text-gray-600 text-sm">Questions</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Review</h3>
+                `;
+
+                // Display all questions with answers
+                quiz.questions.forEach((q, idx) => {
+                    const isCorrect = q.isCorrect;
+                    const bgColor = isCorrect ? 'bg-green-50 border-green-300' : 'bg-red-50 border-red-300';
+                    const statusColor = isCorrect ? 'text-green-600' : 'text-red-600';
+                    const statusText = isCorrect ? '✓ Correct' : '✗ Incorrect';
+
+                    detailHtml += `
+                        <div class="p-4 border-2 rounded-lg ${bgColor}">
+                            <div class="flex items-start justify-between mb-3">
+                                <div class="flex-1">
+                                    <h4 class="font-semibold text-gray-800">Q${idx + 1}: ${q.question}</h4>
+                                </div>
+                                <span class="ml-4 font-bold ${statusColor}">${statusText}</span>
+                            </div>
+                            
+                            <div class="space-y-2 text-sm">
+                                <div class="text-gray-700">
+                                    <strong>Your answer:</strong> ${q.choices[q.userAnswer]}
+                                </div>
+                                ${!isCorrect ? `
+                                    <div class="text-gray-700">
+                                        <strong>Correct answer:</strong> ${q.choices[q.correctAnswer]}
+                                    </div>
+                                ` : ''}
+                                <div class="text-gray-600 italic mt-2">
+                                    <strong>Explanation:</strong> ${q.explanation}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                detailHtml += `</div>`;
+
+                document.getElementById('detailContent').innerHTML = detailHtml;
+
+                // Hide history, show detail
+                document.getElementById('historyScreen').hidden = true;
+                document.getElementById('detailScreen').hidden = false;
+            } catch (err) {
+                showError('Error loading quiz details: ' + err.message);
+            }
+        }
+
+        // Back to history from detail view
+        function backToHistory() {
+            document.getElementById('detailScreen').hidden = true;
+            document.getElementById('historyScreen').hidden = false;
+        }
+
+        function selectTopic(topic) {
+            document.getElementById('topicInput').value = topic;
+            document.getElementById('topicInput').focus();
+        }
+
+        async function generateQuiz() {
+            if (isGenerating) return;
+
+            const topic = document.getElementById('topicInput').value.trim();
+            const numQuestions = parseInt(document.getElementById('numQuestions').value);
+
+            if (!topic) {
+                showError('Please select or enter a topic');
+                return;
+            }
+
+            isGenerating = true;
+            document.getElementById('generateBtn').disabled = true;
+            document.getElementById('topicInput').disabled = true;
+            document.getElementById('numQuestions').disabled = true;
+            document.getElementById('loadingMessage').hidden = false;
+            document.getElementById('errorMessage').hidden = true;
+
+            try {
+                const response = await fetch('/api/generate-quiz', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic, numQuestions })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showError(data.error || 'Failed to generate quiz');
+                    return;
+                }
+
+                currentQuiz = data.quiz;
+                userAnswers = new Array(currentQuiz.length).fill(null);
+                currentQuestionIndex = 0;
+
+                // Hide topic screen, show quiz screen
+                document.getElementById('topicScreen').hidden = true;
+                document.getElementById('quizScreen').hidden = false;
+                document.getElementById('quizTopic').textContent = data.topic;
+                document.getElementById('totalQuestions').textContent = currentQuiz.length;
+
+                renderQuestion();
+            } catch (err) {
+                showError('Error: ' + err.message);
+            } finally {
+                isGenerating = false;
+                document.getElementById('generateBtn').disabled = false;
+                document.getElementById('topicInput').disabled = false;
+                document.getElementById('numQuestions').disabled = false;
+                document.getElementById('loadingMessage').hidden = true;
+            }
+        }
+
+        function renderQuestion() {
+            const q = currentQuiz[currentQuestionIndex];
+            const container = document.getElementById('questionsContainer');
+
+            container.innerHTML = `
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">${q.question}</h3>
+                    <div class="space-y-3">
+                        ${q.choices.map((choice, idx) => `
+                            <div class="flex items-center p-4 border-2 border-gray-300 rounded-lg cursor-pointer transition-all duration-300 bg-white hover:border-indigo-600 hover:bg-indigo-50 hover:shadow-md ${userAnswers[currentQuestionIndex] === idx ? 'bg-indigo-50 border-indigo-600 shadow-md' : ''}">
+                                <label class="flex items-center w-full cursor-pointer">
+                                    <input 
+                                        type="radio" 
+                                        name="answer" 
+                                        value="${idx}" 
+                                        onchange="selectAnswer(${idx}); updateAnswerUI()"
+                                        ${userAnswers[currentQuestionIndex] === idx ? 'checked' : ''}
+                                    >
+                                    <span class="font-medium text-gray-800">${choice}</span>
+                                </label>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            // Update progress
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            const progress = ((currentQuestionIndex + 1) / currentQuiz.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+
+            // Update buttons
+            document.getElementById('prevBtn').disabled = currentQuestionIndex === 0;
+            document.getElementById('nextBtn').hidden = currentQuestionIndex === currentQuiz.length - 1;
+            document.getElementById('submitBtn').hidden = currentQuestionIndex !== currentQuiz.length - 1;
+        }
+
+        function selectAnswer(idx) {
+            userAnswers[currentQuestionIndex] = idx;
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < currentQuiz.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        }
+
+        async function submitQuiz() {
+            // Validate all questions answered
+            if (userAnswers.some(a => a === null)) {
+                showError('Please answer all questions');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/submit-quiz', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ answers: userAnswers })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showError(data.error || 'Failed to submit quiz');
+                    return;
+                }
+
+                showResults(data.results);
+            } catch (err) {
+                showError('Error: ' + err.message);
+            }
+        }
+
+        function showResults(results) {
+            // Hide quiz, show results
+            document.getElementById('quizScreen').hidden = true;
+            document.getElementById('resultsScreen').hidden = false;
+
+            document.getElementById('resultsTopic').textContent = `Topic: ${document.getElementById('topicInput').value.trim()}`;
+            document.getElementById('scoreDisplay').textContent = results.score + '%';
+            document.getElementById('gradeDisplay').textContent = results.grade;
+            document.getElementById('correctDisplay').textContent = results.correctCount + '/' + results.totalCount;
+
+            // Build review
+            const reviewHtml = results.review.map(r => `
+                <div class="p-4 border rounded-lg ${r.isCorrect ? 'border-green-300 bg-green-50' : 'border-red-300 bg-red-50'}">
+                    <div class="flex items-center mb-2">
+                        <span class="font-semibold text-gray-800">${r.question}</span>
+                        <span class="ml-auto text-sm font-bold ${r.isCorrect ? 'text-green-600' : 'text-red-600'}">
+                            ${r.isCorrect ? '✓ Correct' : '✗ Incorrect'}
+                        </span>
+                    </div>
+                    <div class="text-sm text-gray-700 mb-2">
+                        Your answer: <strong>${r.choices[r.userAnswer]}</strong>
+                    </div>
+                    ${!r.isCorrect ? `<div class="text-sm text-gray-700 mb-2">
+                        Correct answer: <strong>${r.choices[r.correctAnswer]}</strong>
+                    </div>` : ''}
+                    <div class="text-sm text-gray-600 italic">
+                        ${r.explanation}
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('reviewContainer').innerHTML = reviewHtml;
+        }
+
+        function showError(message) {
+            const errorEl = document.getElementById('errorMessage');
+            errorEl.textContent = message;
+            errorEl.hidden = false;
+        }
+
+        // Allow Enter key to generate quiz
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('topicInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') generateQuiz();
+            });
+        });
+    </script>
+</body>
+
+</html>

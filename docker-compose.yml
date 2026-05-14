@@ -1,0 +1,32 @@
+services:
+  db:
+    image: mongo:latest
+    container_name: bcs377-project2_mongodb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    #ports:
+    #  - "27017:27017"
+    volumes:
+      - mongo-data:/data/db1
+    networks:
+      - backend
+
+  app:
+    build: .
+    container_name: bcs377-project2_app
+    env_file:
+      - .env
+    ports:
+      - "3000:3000"
+    networks:
+      - backend
+    depends_on:
+      - db
+
+volumes:
+  mongo-data:
+
+networks:
+  backend:
+    driver: bridge

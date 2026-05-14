@@ -1,0 +1,31 @@
+{
+  "name": "bcs377-project2",
+  "version": "1.0.0",
+  "description": "Project 2 for BCS 377",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js --watch",
+    "css": "npx @tailwindcss/cli -i ./public/styles.css -o ./public/output.css",
+    "css:watch": "npx @tailwindcss/cli -i ./public/styles.css -o ./public/output.css --watch"
+  },
+  "repository": "https://github.com/oheac/bcs377-project2",
+  "author": "oheac",
+  "license": "MIT",
+  "private": false,
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.4.2",
+    "ejs": "^5.0.2",
+    "express": "^5.2.1",
+    "express-session": "^1.19.0",
+    "mongoose": "^9.6.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.0",
+    "autoprefixer": "^10.5.0",
+    "postcss": "^8.5.14",
+    "tailwindcss": "^4.3.0"
+  }
+}
